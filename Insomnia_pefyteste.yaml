@@ -1,0 +1,173 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: PefyTeste - Clientes e Webhooks
+meta:
+  id: wrk_pefyteste_001
+  created: 1779000000000
+  modified: 1779000000000
+  description: Collection para validar endpoints do teste tecnico.
+collection:
+  - name: Clientes
+    meta:
+      id: fld_clientes_001
+      created: 1779000000010
+      modified: 1779000000010
+      sortKey: 0
+      description: Operacoes de criacao de cliente.
+    children:
+      - url: "{{ _.apiBase }}/clientes"
+        name: Criar cliente (201)
+        meta:
+          id: req_clientes_create_001
+          created: 1779000000020
+          modified: 1779000000020
+          isPrivate: false
+          description: Cria cliente com status inicial "Aguardando Analise".
+          sortKey: 0
+        method: POST
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "cliente_nome": "Joao Silva",
+              "cliente_email": "{{ _.clienteEmail }}",
+              "tipo_solicitacao": "Atualizacao cadastral",
+              "valor_patrimonio": 250000
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+  - name: Webhooks Pipefy
+    meta:
+      id: fld_webhooks_001
+      created: 1779000000030
+      modified: 1779000000030
+      sortKey: 1
+      description: Simulacao de card atualizado com idempotencia.
+    children:
+      - url: "{{ _.apiBase }}/webhooks/pipefy/card-updated"
+        name: Processar webhook (200)
+        meta:
+          id: req_webhook_ok_001
+          created: 1779000000040
+          modified: 1779000000040
+          isPrivate: false
+          description: Processa evento inedito e atualiza cliente.
+          sortKey: 0
+        method: POST
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "event_id": "{{ _.eventIdOk }}",
+              "card_id": "{{ _.cardId }}",
+              "cliente_email": "{{ _.clienteEmail }}",
+              "timestamp": "2026-05-18T12:00:00Z"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.apiBase }}/webhooks/pipefy/card-updated"
+        name: Webhook duplicado (409)
+        meta:
+          id: req_webhook_dup_001
+          created: 1779000000050
+          modified: 1779000000050
+          isPrivate: false
+          description: Reenvie este request apos o webhook 200 para validar idempotencia.
+          sortKey: 1
+        method: POST
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "event_id": "{{ _.eventIdOk }}",
+              "card_id": "{{ _.cardId }}",
+              "cliente_email": "{{ _.clienteEmail }}",
+              "timestamp": "2026-05-18T12:00:00Z"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+      - url: "{{ _.apiBase }}/webhooks/pipefy/card-updated"
+        name: Cliente inexistente (404)
+        meta:
+          id: req_webhook_404_001
+          created: 1779000000060
+          modified: 1779000000060
+          isPrivate: false
+          description: Valida retorno 404 quando cliente_email nao existe.
+          sortKey: 2
+        method: POST
+        body:
+          mimeType: application/json
+          text: |
+            {
+              "event_id": "{{ _.eventIdNotFound }}",
+              "card_id": "{{ _.cardId }}",
+              "cliente_email": "nao.existe@example.com",
+              "timestamp": "2026-05-18T12:00:00Z"
+            }
+        headers:
+          - name: Content-Type
+            value: application/json
+        settings:
+          renderRequestBody: true
+          encodeUrl: true
+          followRedirects: global
+          cookies:
+            send: true
+            store: true
+          rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_pefyteste_001
+    created: 1779000000070
+    modified: 1779000000070
+environments:
+  name: Base Environment
+  meta:
+    id: env_base_pefyteste_001
+    created: 1779000000080
+    modified: 1779000000080
+    isPrivate: false
+  subEnvironments:
+    - name: local
+      meta:
+        id: env_local_pefyteste_001
+        created: 1779000000090
+        modified: 1779000000090
+        isPrivate: false
+        sortKey: 0
+      data:
+        apiBase: http://127.0.0.1:8000
+        clienteEmail: joao.silva@example.com
+        cardId: card_456
+        eventIdOk: evt_123
+        eventIdNotFound: evt_404
+      color: "#3f51b5"
