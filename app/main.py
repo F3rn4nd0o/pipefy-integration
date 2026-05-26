@@ -1,5 +1,6 @@
 import logging
 
+from fastapi.encoders import jsonable_encoder
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -34,7 +35,8 @@ def validation_error_handler(_: Request, exc: RequestValidationError) -> JSONRes
         content={
             "code": "invalid_payload",
             "message": "Payload inválido.",
-            "details": {"errors": exc.errors()},
+            # Alguns erros carregam objetos nao serializaveis em ctx (ex.: ValueError).
+            "details": {"errors": jsonable_encoder(exc.errors())},
         },
     )
 

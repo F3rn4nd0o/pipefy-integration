@@ -47,6 +47,22 @@ def test_cria_cliente_com_email_duplicado_retorna_409(client) -> None:
     assert second.json()["details"]["cliente_email"] == payload["cliente_email"]
 
 
+def test_cria_cliente_com_payload_invalido_retorna_422(client) -> None:
+    payload = {
+        "cliente_nome": "",
+        "cliente_email": "email-invalido",
+        "tipo_solicitacao": "",
+        "valor_patrimonio": 0,
+    }
+    response = client.post("/clientes", json=payload)
+
+    assert response.status_code == 422
+    data = response.json()
+    assert data["code"] == "invalid_payload"
+    assert data["message"] == "Payload inválido."
+    assert data["details"]["errors"]
+
+
 def test_webhook_define_prioridade_alta_e_processa(client, db_session: Session) -> None:
     criar_cliente(
         {
